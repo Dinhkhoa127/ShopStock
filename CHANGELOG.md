@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to ShopStock. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). The release process is in [docs/workflow.md](docs/workflow.md).
+
+## [Unreleased]
+
+### Added
+
+- Requirements v0.1: 10 business requirements, 63 functional requirements, 16 business rules, 31 user stories, 11 use cases, non-functional requirements, generated traceability matrix.
+- MVP database design: ERD and data dictionary for 15 tables.
+- Architecture decision records ADR-0001 to ADR-0006.
+- Backend on .NET 10 LTS, N-layer: API → Services → Repositories with Unit of Work and Generic Repository.
+- PostgreSQL schema through EF Core migrations; seed data for the three default warehouses (US-04).
+- Warehouses API: list (paged), get by ID, create (FR-WH-01).
+- Landed cost allocation rule (RULE-03) with unit tests.
+- `/health` endpoint reporting API and database status (NFR-MNT-06).
+- Error responses as RFC 9457 problem details with a stable `code` (NFR-USE-04).
+- CI on GitHub Actions: build, unit and integration tests on PostgreSQL 18, secret scan.
+- Git workflow, pull request and issue templates, Dependabot, MIT licence.

@@ -1,0 +1,33 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+appsettings.*.local.json
+
+# Node / Expo
+node_modules/
+dist/
+.expo/
+web-build/
+
+# Secrets and local data
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+*.db
+*.sqlite
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+
+# Test output
+TestResults/
+
+# Local working notes, not part of the project
+CLAUDE.md
