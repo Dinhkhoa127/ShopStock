@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Business layer: services, DTOs and business rules. Reaches data only through IUnitOfWork (ADR-0005). -->
+  <ItemGroup>
+    <ProjectReference Include="..\ShopStock.Repositories\ShopStock.Repositories.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ShopStock.UnitTests" />
+  </ItemGroup>
+
+</Project>

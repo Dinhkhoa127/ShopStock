@@ -1,0 +1,67 @@
+# Backend (ASP.NET Core Web API)
+
+.NET 10 (LTS), EF Core 10, PostgreSQL 18, xUnit v3 + Moq. N-layer architecture, explained in [ADR-0005](../docs/decisions/0005-n-layer-with-repositories.md).
+
+```mermaid
+flowchart LR
+    C[Controller<br/>ShopStock.API] --> S[Service<br/>ShopStock.Services]
+    S --> U[Unit of Work<br/>ShopStock.Repositories]
+    U --> R[Repositories<br/>Generic + per table]
+    R --> D[(ShopStockDbContext<br/>PostgreSQL)]
+```
+
+| Path | Tên (VI) | Contents |
+| --- | --- | --- |
+| `src/ShopStock.API` | Tầng trình bày | `Controllers/`, `Middlewares/` (error → problem details), `Extensions/`, `Program.cs` |
+| `src/ShopStock.Services` | Tầng nghiệp vụ | `Interfaces/`, `Implementations/`, `DTOs/`, `Mappings/`, `Exceptions/`, `Rules/` (pure calculations such as RULE-03) |
+| `src/ShopStock.Repositories` | Tầng truy cập dữ liệu | `Entities/`, `Data/` (DbContext, configurations, migrations, seed), `Interfaces/` and `Implementations/` (generic repository, per-table repositories, unit of work) |
+| `tests/ShopStock.UnitTests` | Test đơn vị | Rules, and services with a mocked unit of work |
+| `tests/ShopStock.IntegrationTests` | Test tích hợp | The real API against a real PostgreSQL test database |
+
+Shared build settings are in `Directory.Build.props` (warnings are errors). Every NuGet version is in `Directory.Packages.props`.
+
+## Adding a table (Thêm một bảng)
+
+1. Entity in `Repositories/Entities`, mapping in `Repositories/Data/Configurations`, `DbSet` in `ShopStockDbContext`. Follow [database/data-dictionary.md](../database/data-dictionary.md).
+2. Repository interface + implementation (inherit the generic ones), then expose it on `IUnitOfWork`.
+3. Migration: `dotnet ef migrations add <Name> --project src/ShopStock.Repositories --startup-project src/ShopStock.API --output-dir Data/Migrations`
+4. DTOs, service interface + implementation, register the service in `Services/DependencyInjection.cs`.
+5. Controller. Unit tests for the service, integration tests for the endpoint.
+
+## Run locally (Chạy trên máy)
+
+Needs the .NET 10 SDK and PostgreSQL 18 installed on the machine. No Docker ([ADR-0006](../docs/decisions/0006-local-postgresql-without-docker.md)).
+
+One-time setup:
+
+1. Create the app's login. Run in a terminal; `psql` asks for the `postgres` password you chose when installing PostgreSQL:
+   ```powershell
+   & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -c "CREATE ROLE shopstock LOGIN CREATEDB PASSWORD '<choose a password>';"
+   ```
+2. Give the API and the tests their connection strings through user-secrets (stored outside the repo):
+   ```bash
+   cd backend
+   dotnet user-secrets set "ConnectionStrings:ShopStock" "Host=localhost;Port=5432;Database=shopstock;Username=shopstock;Password=<same password>" --project src/ShopStock.API
+   dotnet user-secrets set "ConnectionStrings:ShopStockTest" "Host=localhost;Port=5432;Database=shopstock_test;Username=shopstock;Password=<same password>" --project tests/ShopStock.IntegrationTests
+   dotnet tool restore
+   ```
+
+Every time:
+
+```bash
+dotnet run --project src/ShopStock.API --launch-profile http
+```
+
+In Development the API creates the `shopstock` database if needed, applies migrations and inserts the seed data.
+
+- Health: <http://localhost:5191/health>
+- API docs: <http://localhost:5191/scalar>
+
+## Test (Kiểm thử)
+
+```bash
+cd backend
+dotnet test
+```
+
+Integration tests drop and rebuild the `shopstock_test` database at the start of every run. They refuse to run against a database whose name does not end in `_test`.
