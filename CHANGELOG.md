@@ -4,6 +4,10 @@ All notable changes to ShopStock. The format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+Milestones M0 (setup) and M1 (database design), and the first table of M2.
+
 ### Added
 
 - Requirements v0.1: 10 business requirements, 63 functional requirements, 16 business rules, 31 user stories, 11 use cases, non-functional requirements, generated traceability matrix.
@@ -17,3 +21,6 @@ All notable changes to ShopStock. The format follows [Keep a Changelog](https://
 - Error responses as RFC 9457 problem details with a stable `code` (NFR-USE-04).
 - CI on GitHub Actions: build, unit and integration tests on PostgreSQL 18, secret scan.
 - Git workflow, pull request and issue templates, Dependabot, MIT licence.
+
+[Unreleased]: https://github.com/Dinhkhoa127/ShopStock/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Dinhkhoa127/ShopStock/releases/tag/v0.1.0

@@ -1,5 +1,8 @@
 # ShopStock
 
+[![CI](https://github.com/Dinhkhoa127/ShopStock/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Dinhkhoa127/ShopStock/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Inventory, landed cost and order management for a small shop that sells in store, by chat and on online marketplaces.
 
 Personal learning project. Every shop, product, customer and number in it is fictional.
