@@ -10,3 +10,4 @@ One short record per decision that someone could reasonably have made differentl
 | [0004](0004-layered-backend.md) | Four-project layered backend without MediatR or AutoMapper | Backend 4 tầng, không dùng MediatR, AutoMapper | Superseded by 0005 |
 | [0005](0005-n-layer-with-repositories.md) | N-layer: Controller → Service → Repository, with Unit of Work | Kiến trúc N-layer có Unit of Work, Generic Repository | Accepted |
 | [0006](0006-local-postgresql-without-docker.md) | Local PostgreSQL instead of Docker | Dùng PostgreSQL cài trên máy thay cho Docker | Accepted |
+| [0007](0007-sign-in-with-identity-and-jwt.md) | Sign-in with Identity, JWT and rotated refresh tokens | Đăng nhập bằng Identity, JWT và refresh token xoay vòng | Accepted |

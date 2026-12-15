@@ -6,6 +6,8 @@ namespace ShopStock.Repositories.Interfaces;
 /// </summary>
 public interface IUnitOfWork
 {
+    IRefreshTokenRepository RefreshTokens { get; }
+
     IWarehouseRepository Warehouses { get; }
 
     /// <summary>Writes all pending changes in one database transaction.</summary>

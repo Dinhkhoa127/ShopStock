@@ -10,6 +10,12 @@ public abstract class AppException(string code, string message) : Exception(mess
     public string Code { get; } = code;
 }
 
+/// <summary>Nobody is signed in: wrong password, or the session ended. HTTP 401.</summary>
+public sealed class UnauthenticatedException(string code, string message) : AppException(code, message);
+
+/// <summary>We know who it is, and the answer is still no. HTTP 403.</summary>
+public sealed class ForbiddenException(string code, string message) : AppException(code, message);
+
 /// <summary>The thing asked for does not exist. HTTP 404.</summary>
 public sealed class NotFoundException(string code, string message) : AppException(code, message);
 

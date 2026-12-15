@@ -4,6 +4,23 @@ All notable changes to ShopStock. The format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Added
+
+- Sign-in, session refresh and sign-out with a 15-minute JWT access token and a one-time refresh token (FR-AUTH-01, FR-AUTH-02). The web gets the refresh token as an httpOnly cookie, mobile in the response body.
+- Reusing an old refresh token ends the whole session.
+- A temporary password must be replaced at the first sign-in (part of FR-AUTH-03).
+- Every endpoint needs sign-in unless it is explicitly open (NFR-SEC-03), and business endpoints check a permission from the matrix (FR-AUTH-04).
+- The first Owner account is created from the configuration when the database has no users.
+- ADR-0007 on sign-in and tokens.
+
+### Changed
+
+- The warehouses API now needs sign-in. Only the Owner can create a warehouse.
+
+### Security
+
+- `Microsoft.Bcl.Cryptography` pinned to 10.0.16, because of CVE-2026-128145 in the version that came in through another package.
+
 ## [0.1.0] - 2026-12-14
 
 Milestones M0 (setup) and M1 (database design), and the first table of M2.

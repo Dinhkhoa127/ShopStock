@@ -18,6 +18,15 @@ internal static class DatabaseInitializationExtensions
         await using var scope = app.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ShopStockDbContext>();
         var clock = scope.ServiceProvider.GetRequiredService<TimeProvider>();
-        await DbInitializer.InitializeAsync(context, clock);
+        await DbInitializer.InitializeAsync(context, clock, ReadFirstOwner(app.Configuration));
+    }
+
+    // Section "FirstOwner", from user-secrets or environment variables: it holds a password.
+    private static FirstOwner? ReadFirstOwner(IConfiguration configuration)
+    {
+        var section = configuration.GetSection("FirstOwner");
+        return section["Email"] is { Length: > 0 } email && section["TemporaryPassword"] is { Length: > 0 } password
+            ? new FirstOwner(email, section["FullName"] ?? "Owner", password)
+            : null;
     }
 }

@@ -31,7 +31,7 @@ Built on ASP.NET Core Identity (`IdentityUser<long>`), renamed to `snake_case`. 
 | `normalized_email` | Email chuẩn hóa | text(254) | no | UK | Upper-case email; makes the email unique ignoring case |
 | `user_name`, `normalized_user_name` | Tên đăng nhập | text(254) | no | UK on normalized | Identity requires it; set equal to the email |
 | `password_hash` | Mật khẩu đã băm | text | no | | Identity's PBKDF2 hasher (NFR-SEC-01) |
-| `security_stamp` | Dấu bảo mật | text | no | | Changes on password or role change; tokens issued before it stop working |
+| `security_stamp` | Dấu bảo mật | text | no | | Set by Identity and changed with the password. The API does not check it: refresh tokens are revoked in `refresh_tokens`, and access tokens expire within 15 minutes (ADR-0007) |
 | `lockout_end`, `access_failed_count`, `lockout_enabled` | Khóa tạm | | | | Used by FR-AUTH-05 (R2) |
 | `full_name` | Họ tên | text(100) | no | | |
 | `role` | Vai trò | text | no | `owner`, `warehouse`, `sales` | Exactly one role per user (FR-AUTH-03) |
@@ -56,7 +56,7 @@ Identity's other columns (`phone_number`, `two_factor_enabled`, …) exist but a
 | `revoked_reason` | Lý do thu hồi | text | yes | `rotated`, `signed_out`, `reuse_detected`, `user_deactivated`, `password_changed` | |
 | `replaced_by_id` | Token thay thế | bigint | yes | FK `refresh_tokens` | The token issued when this one was rotated |
 
-Index: `(user_id) WHERE revoked_at IS NULL`, to revoke every active token of a user quickly.
+Indexes: `(user_id) WHERE revoked_at IS NULL`, to revoke every active token of a user quickly; `(family_id)`, to revoke one session.
 
 ### `audit_entries` (Nhật ký thao tác)
 

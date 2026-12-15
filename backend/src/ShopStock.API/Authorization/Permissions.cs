@@ -1,0 +1,20 @@
+using ShopStock.Repositories.Entities.Enums;
+
+namespace ShopStock.API.Authorization;
+
+/// <summary>
+/// The permission matrix (requirements/02 §15) as authorization policies. Endpoints name what they need,
+/// e.g. <c>[Authorize(Policy = Permissions.ManageWarehouses)]</c>; only this file knows which roles have it.
+/// A row is added together with the first endpoint that uses it.
+/// </summary>
+public static class Permissions
+{
+    public const string ViewProductsAndStock = "products_and_stock.view";
+    public const string ManageWarehouses = "warehouses.manage";
+
+    public static IReadOnlyDictionary<string, UserRole[]> AllowedRoles { get; } = new Dictionary<string, UserRole[]>
+    {
+        [ViewProductsAndStock] = [UserRole.Owner, UserRole.Warehouse, UserRole.Sales],
+        [ManageWarehouses] = [UserRole.Owner],
+    };
+}
