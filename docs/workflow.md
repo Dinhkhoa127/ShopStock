@@ -128,3 +128,6 @@ Scope is the module: `auth`, `products`, `warehouses`, `lots`, `orders`, `report
 | Merge buttons | Kiểu merge | Allow squash merge and merge commits; disable rebase merge |
 | Automatically delete head branches | Tự xóa nhánh sau merge | On |
 | Dependabot | Dependabot | Configured in `.github/dependabot.yml`; its PRs target `develop` |
+
+The two required checks only appear in the branch protection list after CI has run at least once in the repository, so open the first PR before setting up protection.
+(Hai check bắt buộc chỉ hiện trong danh sách bảo vệ nhánh sau khi CI đã chạy ít nhất một lần trong repo, nên hãy mở PR đầu tiên trước rồi mới bật bảo vệ nhánh.)
