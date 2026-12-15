@@ -26,13 +26,13 @@ Each story has **acceptance criteria** (tiêu chí chấp nhận), written as *G
 | --- | --- | --- | --- | --- | --- |
 | US-01 | Create staff accounts with a role | Tạo tài khoản nhân viên theo vai trò | Owner | Must | FR-AUTH-03, FR-AUTH-04 |
 | US-02 | Sign in on web and phone | Đăng nhập trên web và điện thoại | All staff | Must | FR-AUTH-01, FR-AUTH-02, FR-AUTH-05, FR-AUTH-06 |
-| US-03 | Add and find products | Thêm và tìm sản phẩm | Owner | Must | FR-PRD-01, FR-PRD-02, FR-PRD-04 |
+| US-03 | Add and find products | Thêm và tìm sản phẩm | Owner, Warehouse | Must | FR-PRD-01, FR-PRD-02, FR-PRD-04 |
 | US-04 | Set up warehouses | Thiết lập kho | Owner | Must | FR-WH-01, FR-WH-05 |
 | US-05 | Scan a barcode to see a product | Quét mã xem sản phẩm | Warehouse | Must | FR-PRD-03 |
 | US-06 | Import products from CSV | Nhập sản phẩm từ CSV | Owner | Should | FR-PRD-05 |
 | US-07 | See stock and its history | Xem tồn và lịch sử tồn | Owner | Must | FR-WH-02, FR-WH-03 |
 | US-08 | Adjust stock with approval | Điều chỉnh tồn có duyệt | Warehouse | Must | FR-WH-04 |
-| US-09 | Record a purchase lot with extra costs | Ghi lô nhập kèm chi phí | Owner | Must | FR-PUR-01, FR-PUR-02, FR-PUR-03, FR-PUR-04 |
+| US-09 | Record a purchase lot with extra costs | Ghi lô nhập kèm chi phí | Owner, Warehouse | Must | FR-PUR-01, FR-PUR-02, FR-PUR-03, FR-PUR-04 |
 | US-10 | Check received goods by scanning | Kiểm nhận hàng bằng quét mã | Warehouse | Should | FR-PUR-05 |
 | US-11 | Post a lot into stock | Ghi sổ lô vào kho | Owner | Must | FR-PUR-06 |
 | US-12 | Attach documents and late costs | Đính kèm chứng từ và chi phí về muộn | Owner | Could | FR-PUR-07, FR-PUR-08 |
@@ -78,9 +78,10 @@ As a **staff member**, I want to sign in on the web and on my phone, so that I c
 ### Epic B – Catalog & stock (Sản phẩm & tồn kho)
 
 #### US-03 Add and find products (Thêm và tìm sản phẩm)
-As an **Owner**, I want to add products with a SKU and barcode and find them fast, so that every item can be tracked and scanned.
+As an **Owner** or **Warehouse staff member**, I want to add products with a SKU and barcode and find them fast, so that every item can be tracked and scanned.
 - A duplicate SKU or duplicate barcode is rejected with a clear message.
 - Search by part of the name, SKU or barcode returns results in pages of 50.
+- Only the Owner sets the selling price. A product added by Warehouse has no price until then, and an edit by Warehouse never changes it.
 - A product with history cannot be deleted; it can be set Inactive and then no longer appears when adding lines to orders or lots, but still shows in old documents.
 
 #### US-04 Set up warehouses (Thiết lập kho)
@@ -120,7 +121,8 @@ As an **Owner**, I want to record a purchase lot with its shipping, tax and fees
 - Given lines A: 10 × 100,000 and B: 5 × 200,000 and shipping 200,000 allocated by value, then A gets 100,000, B gets 100,000, unit landed cost A = 110,000, B = 220,000.
 - The total allocated always equals the total extra costs exactly (rounding rule RULE-03).
 - Switching allocation to "by quantity" recalculates at once: A gets 133,333, B gets 66,667.
-- A supplier can be chosen from the list or created inline (Should).
+- A supplier can be chosen from the list, or created inline by the Owner (Should).
+- Warehouse can start the lot with supplier, products and quantities. Purchase prices and extra costs are entered by the Owner, and Warehouse never sees them.
 
 #### US-10 Check received goods by scanning (Kiểm nhận hàng bằng quét mã)
 As a **Warehouse staff member**, I want to scan items when a lot arrives, so that quantities are checked before stock goes up.
@@ -131,6 +133,7 @@ As a **Warehouse staff member**, I want to scan items when a lot arrives, so tha
 #### US-11 Post a lot into stock (Ghi sổ lô vào kho)
 As an **Owner**, I want to post a lot, so that stock rises with the right unit cost.
 - On hand rises by each line quantity; one cost layer per line is created at its unit landed cost.
+- A lot with a line that has no purchase price cannot be posted.
 - The lot becomes read-only; history shows "Lot <number>" as the source.
 - Posting twice (double click, two tabs) posts once; the second request is rejected without changes.
 - A lot with no lines, a quantity ≤ 0 or a negative price cannot be posted.

@@ -30,7 +30,7 @@ How to read each use case:
 | ID | Use case | Tên (VI) | Primary actor | Priority |
 | --- | --- | --- | --- | --- |
 | UC-01 | Sign in | Đăng nhập | All staff | Must |
-| UC-02 | Receive and post a purchase lot | Nhận và ghi sổ lô nhập | Owner | Must |
+| UC-02 | Receive and post a purchase lot | Nhận và ghi sổ lô nhập | Warehouse, Owner | Must |
 | UC-03 | Create and confirm a sales order | Tạo và xác nhận đơn bán | Sales | Must |
 | UC-04 | Pick and ship an order | Soạn và xuất kho đơn hàng | Warehouse | Must |
 | UC-05 | Cancel an order | Hủy đơn | Sales | Must |
@@ -100,31 +100,31 @@ flowchart LR
 
 | Field | Trường (VI) | Detail |
 | --- | --- | --- |
-| Primary actor | Tác nhân chính | Owner |
-| Supporting actor | Tác nhân phụ | Warehouse (receiving check) |
+| Primary actor | Tác nhân chính | Warehouse (goods and quantities), Owner (costs and posting) |
 | Goal | Mục tiêu | Stock increases with the correct unit landed cost |
-| Preconditions | Điều kiện trước | Supplier and products exist; Owner signed in |
+| Preconditions | Điều kiện trước | Supplier and products exist; the user is signed in |
 | Trigger | Sự kiện kích hoạt | Goods and the supplier invoice arrive |
 | Postconditions | Kết quả sau cùng | Cost layers and stock movements created; lot is read-only |
 | Related | Liên quan | FR-PUR-01, FR-PUR-02, FR-PUR-03, FR-PUR-04, FR-PUR-05, FR-PUR-06, US-09, US-10, US-11 |
 
 **Main success scenario (Luồng chính)**
-1. Owner creates a lot: supplier, destination warehouse, invoice number and date.
-2. Owner adds lines: product, quantity, unit purchase price.
-3. Owner adds extra costs and picks the allocation method (by value or by quantity).
-4. System allocates the costs (RULE-03) and shows the allocated amount and unit landed cost per line.
-5. Warehouse opens the lot on the phone and scans the arriving items; system counts scanned quantity per line.
-6. Owner compares expected and scanned quantities.
+1. Warehouse creates a lot: supplier, destination warehouse, invoice number and date.
+2. Warehouse adds lines: product and quantity. The screen neither shows nor asks for prices.
+3. Warehouse scans the arriving items on the phone; system counts scanned quantity per line.
+4. Owner opens the lot and compares expected and scanned quantities.
+5. Owner enters the unit purchase price of each line, adds extra costs and picks the allocation method (by value or by quantity).
+6. System allocates the costs (RULE-03) and shows the allocated amount and unit landed cost per line.
 7. Owner posts the lot.
 8. System, in one transaction: creates one cost layer per line, increases on hand, writes one movement per line, writes the audit entry and locks the lot.
 
 **Alternative flows (Luồng thay thế)**
-- 5a. No receiving check (no phone at hand): Owner goes from step 4 straight to step 7.
-- 6a. A scanned quantity differs: Owner changes the line quantity to what really arrived; system repeats step 4; continue at step 7.
+- 1a. The Owner creates the lot and its lines, with the purchase prices at once.
+- 3a. No receiving check (no phone at hand): continue at step 4 without scanned quantities.
+- 4a. A scanned quantity differs: Owner changes the line quantity to what really arrived; continue at step 5.
 
 **Exceptions (Ngoại lệ)**
-- 5b. Scanned item is not in the lot: warning "Not in this lot"; not counted.
-- 7a. Lot has no lines, a quantity ≤ 0 or a negative price: posting rejected with every reason listed.
+- 3b. Scanned item is not in the lot: warning "Not in this lot"; not counted.
+- 7a. Lot has no lines, a quantity ≤ 0, or a missing or negative price: posting rejected with every reason listed.
 - 7b. Lot already posted (double click, second tab): second request rejected; nothing duplicated.
 - 8a. Any database error: the whole transaction rolls back; the lot stays Draft.
 

@@ -40,4 +40,15 @@ public sealed class WarehousesController(IWarehouseService warehouseService) : C
         var warehouse = await warehouseService.CreateAsync(request, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = warehouse.Id }, warehouse);
     }
+
+    /// <summary>Changes code, name and whether it is in use. The type is fixed, and the last active warehouse of a type must stay.</summary>
+    [HttpPut("{id:long}")]
+    [Authorize(Policy = Permissions.ManageWarehouses)]
+    [ProducesResponseType<WarehouseDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public Task<WarehouseDto> Update(long id, UpdateWarehouseRequest request, CancellationToken cancellationToken) =>
+        warehouseService.UpdateAsync(id, request, cancellationToken);
 }

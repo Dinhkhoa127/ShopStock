@@ -84,22 +84,22 @@ Indexes: `(entity_type, entity_id)`, `(occurred_at DESC)`, `(user_id, occurred_a
 | `name` | Tên | text(200) | no | | |
 | `barcode` | Mã vạch | text(50) | yes | UK where not null | EAN-13, Code 128 or QR content |
 | `unit` | Đơn vị tính | text(20) | no | default `'cái'` | |
-| `selling_price` | Giá bán | vnd | no | ≥ 0 | Default unit price for new order lines |
+| `selling_price` | Giá bán | vnd | yes | ≥ 0 | Default unit price for new order lines. Null until the Owner sets it |
 | `weight_grams` | Khối lượng (g) | integer | yes | ≥ 0 | |
 | `low_stock_threshold` | Ngưỡng sắp hết | integer | no | ≥ 0, default 0 | |
 | `status` | Trạng thái | text | no | `active`, `inactive` | Inactive: cannot be added to new orders or lots |
 | `created_at`, `updated_at` | Ngày tạo, sửa | timestamptz | no | | |
 
-Indexes: trigram GIN index (`pg_trgm`) on `name` and `sku` for "part of the name or SKU" search (FR-PRD-02); unique index on `barcode` serves the scan lookup (NFR-PERF-03).
+Indexes: one trigram GIN index (`pg_trgm`) on `name`, `sku` and `barcode` for "part of the name, SKU or barcode" search (FR-PRD-02); the unique index on `barcode` serves the scan lookup (NFR-PERF-03). All three columns have to be in the search index: with `name OR sku OR barcode` and no index on `barcode`, PostgreSQL reads the whole table. Measured on 100,000 rows: 172 ms without, 2 ms with the three-column index.
 
 ### `warehouses` (Kho)
 
 | Column | Tên (VI) | Type | Null | Constraint / default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | Mã | bigint | no | PK | |
-| `code` | Mã kho | text(20) | no | UK | |
+| `code` | Mã kho | text(20) | no | UK | Stored trimmed and upper-case |
 | `name` | Tên kho | text(100) | no | | |
-| `type` | Loại kho | text | no | `sellable`, `return_hold`, `damaged` | Only `sellable` stock is ever available (RULE-02) |
+| `type` | Loại kho | text | no | `sellable`, `return_hold`, `damaged` | Only `sellable` stock is ever available (RULE-02). Fixed once the warehouse exists |
 | `is_active` | Đang dùng | boolean | no | default `true` | |
 | `created_at` | Ngày tạo | timestamptz | no | | |
 
@@ -216,10 +216,10 @@ Unique: `(supplier_id, invoice_number) WHERE status <> 'cancelled'`, so the same
 | `line_no` | Số dòng | integer | no | > 0 | Display order |
 | `product_id` | Sản phẩm | bigint | no | FK `products` | |
 | `quantity` | Số lượng | integer | no | > 0 | |
-| `unit_price` | Đơn giá mua | vnd | no | ≥ 0 | |
-| `line_amount` | Thành tiền | vnd | no | generated: `quantity * unit_price` | |
+| `unit_price` | Đơn giá mua | vnd | yes | ≥ 0 | Null until the Owner enters it; posting needs it. Owner only (NFR-SEC-05) |
+| `line_amount` | Thành tiền | vnd | yes | generated: `quantity * unit_price` | Null while there is no price. Owner only |
 | `allocated_cost` | Chi phí phụ phân bổ | vnd | no | ≥ 0, default 0 | RULE-03, recalculated on every change |
-| `unit_landed_cost` | Giá vốn đơn vị | cost4 | no | ≥ 0 | `(line_amount + allocated_cost) / quantity`, 4 decimals |
+| `unit_landed_cost` | Giá vốn đơn vị | cost4 | yes | ≥ 0 | `(line_amount + allocated_cost) / quantity`, 4 decimals. Null while there is no price. Owner only |
 
 Unique: `(purchase_lot_id, line_no)` and `(purchase_lot_id, product_id)`. A product appears once per lot, which keeps the receiving check (FR-PUR-05) unambiguous.
 

@@ -28,6 +28,8 @@ public static class DependencyInjection
         services.AddSingleton<IAccessTokenIssuer, AccessTokenIssuer>();
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<ISupplierService, SupplierService>();
         services.AddScoped<IWarehouseService, WarehouseService>();
 
         return services;

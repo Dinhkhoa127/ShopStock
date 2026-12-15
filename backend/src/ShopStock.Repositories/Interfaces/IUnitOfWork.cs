@@ -6,7 +6,11 @@ namespace ShopStock.Repositories.Interfaces;
 /// </summary>
 public interface IUnitOfWork
 {
+    IProductRepository Products { get; }
+
     IRefreshTokenRepository RefreshTokens { get; }
+
+    ISupplierRepository Suppliers { get; }
 
     IWarehouseRepository Warehouses { get; }
 

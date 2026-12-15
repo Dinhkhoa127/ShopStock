@@ -12,4 +12,6 @@ public interface IWarehouseService
 
     /// <exception cref="Exceptions.ConflictException">The code is already used.</exception>
     Task<WarehouseDto> CreateAsync(CreateWarehouseRequest request, CancellationToken cancellationToken = default);
+
+    Task<WarehouseDto> UpdateAsync(long id, UpdateWarehouseRequest request, CancellationToken cancellationToken = default);
 }

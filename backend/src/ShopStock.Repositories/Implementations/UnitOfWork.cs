@@ -8,11 +8,17 @@ namespace ShopStock.Repositories.Implementations;
 
 public sealed class UnitOfWork(ShopStockDbContext context) : IUnitOfWork
 {
+    private IProductRepository? _products;
     private IRefreshTokenRepository? _refreshTokens;
+    private ISupplierRepository? _suppliers;
     private IWarehouseRepository? _warehouses;
 
     // Repositories are created on first use and all share this request's DbContext.
+    public IProductRepository Products => _products ??= new ProductRepository(context);
+
     public IRefreshTokenRepository RefreshTokens => _refreshTokens ??= new RefreshTokenRepository(context);
+
+    public ISupplierRepository Suppliers => _suppliers ??= new SupplierRepository(context);
 
     public IWarehouseRepository Warehouses => _warehouses ??= new WarehouseRepository(context);
 

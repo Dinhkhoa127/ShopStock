@@ -23,7 +23,7 @@ Shared build settings are in `Directory.Build.props` (warnings are errors). Ever
 ## Adding a table (Thêm một bảng)
 
 1. Entity in `Repositories/Entities`, mapping in `Repositories/Data/Configurations`, `DbSet` in `ShopStockDbContext`. Follow [database/data-dictionary.md](../database/data-dictionary.md).
-2. Repository interface + implementation (inherit the generic ones), then expose it on `IUnitOfWork`.
+2. Repository interface + implementation (inherit the generic ones), then expose it on `IUnitOfWork`. A unique index that a user can run into gets its name from `Data/UniqueIndexes.cs`, so the service can say which value was taken.
 3. Migration: `dotnet ef migrations add <Name> --project src/ShopStock.Repositories --startup-project src/ShopStock.API --output-dir Data/Migrations`
 4. DTOs, service interface + implementation, register the service in `Services/DependencyInjection.cs`.
 5. Controller. Every action names a permission: `[Authorize(Policy = Permissions.…)]`. A new permission goes into `API/Authorization/Permissions.cs`, as in the matrix in requirements/02 §15. A test fails if an action has none.

@@ -14,7 +14,7 @@ internal sealed class WarehouseConfiguration : IEntityTypeConfiguration<Warehous
             "ck_warehouses_type", SnakeCaseEnumConverter<WarehouseType>.CheckSql("type")));
 
         builder.Property(warehouse => warehouse.Code).HasMaxLength(20);
-        builder.HasIndex(warehouse => warehouse.Code).IsUnique();
+        builder.HasIndex(warehouse => warehouse.Code).IsUnique().HasDatabaseName(UniqueIndexes.WarehouseCode);
 
         builder.Property(warehouse => warehouse.Name).HasMaxLength(100);
 

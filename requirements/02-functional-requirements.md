@@ -34,7 +34,7 @@ Functional requirements say **what the system must do**. Each one links to the b
 
 | ID | Requirement | Tên (VI) | Details | Priority | BR |
 | --- | --- | --- | --- | --- | --- |
-| FR-PRD-01 | Create and edit products | Tạo và sửa sản phẩm | Fields: SKU (unique), name, barcode (unique, optional), unit, selling price, weight (g), low-stock threshold, status Active/Inactive. | Must | BR-01 |
+| FR-PRD-01 | Create and edit products | Tạo và sửa sản phẩm | Fields: SKU (unique), name, barcode (unique, optional), unit, selling price, weight (g), low-stock threshold, status Active/Inactive. Only the Owner sets the selling price; a product without one cannot be added to a manual order. | Must | BR-01 |
 | FR-PRD-02 | Search products | Tìm sản phẩm | By SKU, name or barcode; paged list; filter by status. | Must | BR-01 |
 | FR-PRD-03 | Look up a product by scanning | Tra sản phẩm bằng quét mã | Mobile camera scan returns product and available stock per warehouse. | Must | BR-07 |
 | FR-PRD-04 | Deactivate instead of delete | Ngừng bán thay vì xóa | A product with any history cannot be deleted, only set Inactive. Inactive products cannot be added to new orders or lots. | Must | BR-01 |
@@ -44,7 +44,7 @@ Functional requirements say **what the system must do**. Each one links to the b
 
 | ID | Requirement | Tên (VI) | Details | Priority | BR |
 | --- | --- | --- | --- | --- | --- |
-| FR-WH-01 | Manage warehouses | Quản lý kho | Code, name, type: Sellable, Return hold, Damaged. At least one of each type exists. | Must | BR-01, BR-06 |
+| FR-WH-01 | Manage warehouses | Quản lý kho | Code, name, type: Sellable, Return hold, Damaged. At least one active warehouse of each type always exists. A warehouse is switched off, not deleted, and its type cannot change. | Must | BR-01, BR-06 |
 | FR-WH-02 | View stock levels | Xem tồn kho | Per product and warehouse: on hand, reserved, available (RULE-01, RULE-02). | Must | BR-01, BR-04 |
 | FR-WH-03 | View stock movement history | Xem lịch sử biến động tồn | Ledger per product: time, warehouse, on-hand and reserved change, value change (Owner only), reason, source document, user. Read-only (RULE-12). | Must | BR-01, BR-08 |
 | FR-WH-04 | Manual stock adjustment | Điều chỉnh tồn thủ công | Product, warehouse, quantity +/−, reason code (Damaged, Found, Lost, Other) and note. Posted only after Owner approval (RULE-11). | Must | BR-01, BR-08 |
@@ -55,11 +55,11 @@ Functional requirements say **what the system must do**. Each one links to the b
 | ID | Requirement | Tên (VI) | Details | Priority | BR |
 | --- | --- | --- | --- | --- | --- |
 | FR-PUR-01 | Manage suppliers | Quản lý nhà cung cấp | Name, contact person, phone, email, note. | Should | BR-02 |
-| FR-PUR-02 | Create a purchase lot | Tạo lô nhập | Draft with supplier, destination warehouse (Sellable), invoice number, invoice date, lines (product, quantity, unit purchase price). | Must | BR-02 |
+| FR-PUR-02 | Create a purchase lot | Tạo lô nhập | Draft with supplier, destination warehouse (Sellable), invoice number, invoice date, lines (product, quantity, unit purchase price). Warehouse can create the draft and enter the quantities; only the Owner sees and enters purchase prices. | Must | BR-02 |
 | FR-PUR-03 | Add extra costs to a lot | Thêm chi phí phụ cho lô | Cost lines: type (Shipping, Import tax, Customs fee, Other), amount, note. | Must | BR-02 |
 | FR-PUR-04 | Allocate extra costs | Phân bổ chi phí phụ | By line value (default) or by quantity. Shows allocated amount and unit landed cost per line before posting (RULE-03). | Must | BR-02 |
 | FR-PUR-05 | Receiving check by scanning | Kiểm nhận hàng bằng quét mã | Warehouse scans items against the draft lot; shows expected vs scanned per line and highlights differences. | Should | BR-07 |
-| FR-PUR-06 | Post a lot | Ghi sổ lô nhập | Creates one cost layer per line, increases on hand, writes movements; the lot becomes read-only (RULE-13). | Must | BR-01, BR-02 |
+| FR-PUR-06 | Post a lot | Ghi sổ lô nhập | Creates one cost layer per line, increases on hand, writes movements; the lot becomes read-only (RULE-13). Owner only, and every line needs a purchase price. | Must | BR-01, BR-02 |
 | FR-PUR-07 | Attach documents to a lot | Đính kèm chứng từ cho lô | PDF or image, max 5 MB each. | Could | BR-08 |
 | FR-PUR-08 | Add a late cost to a posted lot | Thêm chi phí về muộn | Re-values units still in stock; the share for units already sold is booked as a COGS adjustment. | Could | BR-02 |
 
@@ -231,9 +231,13 @@ Rejecting a Submitted session sends it back to Counting.
 | Manage users and roles | Quản lý người dùng | ✓ | — | — |
 | View products and stock quantities | Xem sản phẩm và số tồn | ✓ | ✓ | ✓ |
 | Create and edit warehouses | Tạo, sửa kho | ✓ | — | — |
-| Create and edit products | Tạo, sửa sản phẩm | ✓ | ✓ | — |
+| Create and edit products, except the price | Tạo, sửa sản phẩm, trừ giá bán | ✓ | ✓ | — |
+| Set selling prices | Đặt, sửa giá bán | ✓ | — | — |
+| View suppliers | Xem nhà cung cấp | ✓ | ✓ | — |
+| Create and edit suppliers | Tạo, sửa nhà cung cấp | ✓ | — | — |
 | See any cost, COGS, profit or stock value | Xem giá vốn, lãi, giá trị tồn | ✓ | — | — |
-| Create lots, extra costs; post lots | Tạo lô, chi phí; ghi sổ lô | ✓ | — | — |
+| Create draft lots: supplier, products, quantities | Tạo lô nhập nháp: nhà cung cấp, sản phẩm, số lượng | ✓ | ✓ | — |
+| Enter purchase prices and extra costs; post lots | Nhập giá mua, chi phí phụ; ghi sổ lô | ✓ | — | — |
 | Receiving check by scanning | Kiểm nhận hàng | ✓ | ✓ | — |
 | Create, edit, confirm, cancel orders | Tạo, sửa, xác nhận, hủy đơn | ✓ | — | ✓ |
 | Pick and ship orders | Soạn và xuất đơn | ✓ | ✓ | — |

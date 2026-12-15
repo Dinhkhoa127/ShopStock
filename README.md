@@ -59,7 +59,7 @@ Later (R2): marketplace import, returns, stock count and adjustments, customers,
 | 1 | Requirements | Yêu cầu | `requirements/` | Draft v0.1 |
 | M0 | Setup | Dựng khung | N-layer backend solution, local PostgreSQL, first migration, health check, CI | Done |
 | M1 | Database design | Thiết kế CSDL | ERD + data dictionary in `database/`, ADRs in `docs/decisions/` | Done |
-| M2 | Auth and catalog | Đăng nhập và danh mục | Users, roles, products, warehouses, suppliers; deny-by-default tests | In progress: warehouses, sign-in and permissions done |
+| M2 | Auth and catalog | Đăng nhập và danh mục | Users, roles, products, warehouses, suppliers; deny-by-default tests | In progress: sign-in, permissions, products, suppliers and warehouses done; user management and audit log next |
 | M3 | Purchasing and stock | Nhập hàng và tồn kho | Lots, landed cost (RULE-03), posting, cost layers, movement ledger | — |
 | M4 | Sales orders | Đơn bán | Confirm/ship/cancel, FIFO (RULE-04), order profit, concurrency test (NFR-REL-02) | — |
 | M5 | Web admin | Web quản trị | Vite + React app, screens for every MVP requirement, web job in CI | — |
