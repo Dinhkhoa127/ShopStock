@@ -12,10 +12,15 @@ All notable changes to ShopStock. The format follows [Keep a Changelog](https://
 - Every endpoint needs sign-in unless it is explicitly open (NFR-SEC-03), and business endpoints check a permission from the matrix (FR-AUTH-04).
 - The first Owner account is created from the configuration when the database has no users.
 - ADR-0007 on sign-in and tokens.
+- Products API: search by part of the name, SKU or barcode, filter by status, get, create, edit (FR-PRD-01, FR-PRD-02). A product is set inactive instead of deleted (FR-PRD-04).
+- Selling prices have their own endpoint, for the Owner only. A new product has no price until the Owner sets it.
+- Suppliers API: search, get, create, edit (FR-PUR-01). Warehouse staff can view suppliers; only the Owner edits them.
+- Warehouses can be edited and switched off. The last active warehouse of a type must stay (FR-WH-01).
 
 ### Changed
 
 - The warehouses API now needs sign-in. Only the Owner can create a warehouse.
+- Requirements: Warehouse can create draft purchase lots with quantities. Purchase prices, extra costs and posting stay with the Owner (FR-PUR-02, FR-PUR-06, UC-02).
 
 ### Security
 

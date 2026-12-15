@@ -232,7 +232,7 @@ public sealed class AuthEndpointTests(DatabaseFixture database) : IAsyncLifetime
         await using var blocker = await context.Database.BeginTransactionAsync(Cancel);
         await context.Database.ExecuteSqlAsync($"SELECT 1 FROM refresh_tokens WHERE user_id = {user.Id} FOR UPDATE", Cancel);
         var tabs = new[] { RefreshAsync(first.RefreshToken!), RefreshAsync(first.RefreshToken!) };
-        await WaitForBlockedConnectionsAsync(tabs.Length);
+        await database.WaitForBlockedConnectionsAsync(tabs.Length);
         await blocker.CommitAsync(Cancel);
         var responses = await Task.WhenAll(tabs);
 
@@ -365,29 +365,6 @@ public sealed class AuthEndpointTests(DatabaseFixture database) : IAsyncLifetime
 
     private static async Task<ProblemBody> ReadProblemAsync(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<ProblemBody>(Cancel))!;
-
-    private async Task WaitForBlockedConnectionsAsync(int count)
-    {
-        // Its own connection: inside a transaction PostgreSQL keeps showing the first pg_stat_activity it read.
-        await using var context = database.CreateContext();
-        for (var attempt = 0; attempt < 200; attempt++)
-        {
-            var blocked = await context.Database
-                .SqlQuery<int>($"""
-                    SELECT count(*)::int AS "Value" FROM pg_stat_activity
-                    WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0
-                    """)
-                .SingleAsync(Cancel);
-            if (blocked >= count)
-            {
-                return;
-            }
-
-            await Task.Delay(50, Cancel);
-        }
-
-        Assert.Fail($"Expected {count} requests to wait for the locked row.");
-    }
 
     private static string RefreshCookieOf(HttpResponseMessage response) =>
         Assert.Single(response.Headers.GetValues("Set-Cookie")).Split(';')[0];

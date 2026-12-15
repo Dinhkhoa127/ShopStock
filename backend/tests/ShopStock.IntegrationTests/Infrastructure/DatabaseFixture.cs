@@ -47,6 +47,33 @@ public sealed class DatabaseFixture : IAsyncLifetime
     // The database is kept after the run, so a failed test can be inspected.
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
+    /// <summary>
+    /// Waits until this many connections are stuck behind a lock. A test that holds the lock itself can then be sure
+    /// that its requests really meet, instead of hoping for the right timing.
+    /// </summary>
+    public async Task WaitForBlockedConnectionsAsync(int count)
+    {
+        // Its own connection: inside a transaction PostgreSQL keeps showing the first pg_stat_activity it read.
+        await using var context = CreateContext();
+        for (var attempt = 0; attempt < 200; attempt++)
+        {
+            var blocked = await context.Database
+                .SqlQuery<int>($"""
+                    SELECT count(*)::int AS "Value" FROM pg_stat_activity
+                    WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0
+                    """)
+                .SingleAsync(TestContext.Current.CancellationToken);
+            if (blocked >= count)
+            {
+                return;
+            }
+
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+
+        Assert.Fail($"Expected {count} requests to wait for a lock.");
+    }
+
     public ShopStockDbContext CreateContext() =>
         new(new DbContextOptionsBuilder<ShopStockDbContext>()
             .UseNpgsql(ConnectionString)

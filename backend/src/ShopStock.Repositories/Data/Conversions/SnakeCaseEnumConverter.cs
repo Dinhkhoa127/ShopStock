@@ -17,6 +17,9 @@ public sealed class SnakeCaseEnumConverter<TEnum>() : ValueConverter<TEnum, stri
     private static readonly Dictionary<string, TEnum> FromDatabase = ToDatabase
         .ToDictionary(pair => pair.Value, pair => pair.Key);
 
+    /// <summary>The stored text of one value, for hand-written SQL.</summary>
+    public static string ToText(TEnum value) => ToDatabase[value];
+
     /// <summary>SQL for a CHECK constraint that allows only the enum's values, e.g. <c>type IN ('sellable', …)</c>.</summary>
     public static string CheckSql(string column) =>
         $"{column} IN ({string.Join(", ", ToDatabase.Values.Select(value => $"'{value}'"))})";

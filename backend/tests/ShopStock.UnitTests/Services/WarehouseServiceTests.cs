@@ -1,4 +1,5 @@
 using Moq;
+using ShopStock.Repositories.Data;
 using ShopStock.Repositories.Entities;
 using ShopStock.Repositories.Entities.Enums;
 using ShopStock.Repositories.Exceptions;
@@ -44,24 +45,11 @@ public sealed class WarehouseServiceTests
     }
 
     [Fact]
-    public async Task Create_rejects_a_code_that_exists_and_saves_nothing()
+    public async Task Create_with_a_taken_code_is_a_conflict()
     {
-        _warehouses.Setup(repository => repository.CodeExistsAsync("MAIN", It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var request = new CreateWarehouseRequest { Code = "main", Name = "Kho 2", Type = WarehouseType.Sellable };
-
-        var error = await Assert.ThrowsAsync<ConflictException>(() => _service.CreateAsync(request, Cancel));
-
-        Assert.Equal("warehouse.code_taken", error.Code);
-        _unitOfWork.Verify(unitOfWork => unitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task Create_turns_a_unique_index_race_into_the_same_conflict()
-    {
-        // Two requests passed the CodeExists check at the same time; the database stops the second one.
         _unitOfWork
             .Setup(unitOfWork => unitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new UniqueConstraintException("ix_warehouses_code", new InvalidOperationException()));
+            .ThrowsAsync(new UniqueConstraintException(UniqueIndexes.WarehouseCode, new InvalidOperationException()));
         var request = new CreateWarehouseRequest { Code = "HCM", Name = "Kho HCM", Type = WarehouseType.Sellable };
 
         var error = await Assert.ThrowsAsync<ConflictException>(() => _service.CreateAsync(request, Cancel));
@@ -75,10 +63,5 @@ public sealed class WarehouseServiceTests
         var error = await Assert.ThrowsAsync<NotFoundException>(() => _service.GetByIdAsync(42, Cancel));
 
         Assert.Equal("warehouse.not_found", error.Code);
-    }
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
     }
 }
