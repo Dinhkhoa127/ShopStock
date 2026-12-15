@@ -12,8 +12,8 @@ flowchart LR
 
 | Path | Tên (VI) | Contents |
 | --- | --- | --- |
-| `src/ShopStock.API` | Tầng trình bày | `Controllers/`, `Middlewares/` (error → problem details), `Extensions/`, `Program.cs` |
-| `src/ShopStock.Services` | Tầng nghiệp vụ | `Interfaces/`, `Implementations/`, `DTOs/`, `Mappings/`, `Exceptions/`, `Rules/` (pure calculations such as RULE-03) |
+| `src/ShopStock.API` | Tầng trình bày | `Controllers/`, `Authorization/` (permission matrix), `Middlewares/` (error → problem details), `Extensions/`, `Program.cs` |
+| `src/ShopStock.Services` | Tầng nghiệp vụ | `Interfaces/`, `Implementations/`, `DTOs/`, `Mappings/`, `Exceptions/`, `Rules/` (pure calculations such as RULE-03), `Security/` (tokens) |
 | `src/ShopStock.Repositories` | Tầng truy cập dữ liệu | `Entities/`, `Data/` (DbContext, configurations, migrations, seed), `Interfaces/` and `Implementations/` (generic repository, per-table repositories, unit of work) |
 | `tests/ShopStock.UnitTests` | Test đơn vị | Rules, and services with a mocked unit of work |
 | `tests/ShopStock.IntegrationTests` | Test tích hợp | The real API against a real PostgreSQL test database |
@@ -26,7 +26,8 @@ Shared build settings are in `Directory.Build.props` (warnings are errors). Ever
 2. Repository interface + implementation (inherit the generic ones), then expose it on `IUnitOfWork`.
 3. Migration: `dotnet ef migrations add <Name> --project src/ShopStock.Repositories --startup-project src/ShopStock.API --output-dir Data/Migrations`
 4. DTOs, service interface + implementation, register the service in `Services/DependencyInjection.cs`.
-5. Controller. Unit tests for the service, integration tests for the endpoint.
+5. Controller. Every action names a permission: `[Authorize(Policy = Permissions.…)]`. A new permission goes into `API/Authorization/Permissions.cs`, as in the matrix in requirements/02 §15. A test fails if an action has none.
+6. Unit tests for the service, integration tests for the endpoint.
 
 ## Run locally (Chạy trên máy)
 
@@ -45,6 +46,13 @@ One-time setup:
    dotnet user-secrets set "ConnectionStrings:ShopStockTest" "Host=localhost;Port=5432;Database=shopstock_test;Username=shopstock;Password=<same password>" --project tests/ShopStock.IntegrationTests
    dotnet tool restore
    ```
+3. Set the key that signs access tokens (any random text of at least 32 characters) and the first Owner account. The Owner is created only while the database has no users, and must choose a new password at the first sign-in:
+   ```bash
+   dotnet user-secrets set "Jwt:SigningKey" "<random text, 32+ characters>" --project src/ShopStock.API
+   dotnet user-secrets set "FirstOwner:Email" "owner@shopstock.test" --project src/ShopStock.API
+   dotnet user-secrets set "FirstOwner:FullName" "Chủ cửa hàng" --project src/ShopStock.API
+   dotnet user-secrets set "FirstOwner:TemporaryPassword" "<choose one>" --project src/ShopStock.API
+   ```
 
 Every time:
 
@@ -56,6 +64,8 @@ In Development the API creates the `shopstock` database if needed, applies migra
 
 - Health: <http://localhost:5191/health>
 - API docs: <http://localhost:5191/scalar>
+
+Almost every call needs an access token. Get one from `POST /api/auth/login` with `"client": "mobile"` (add `"newPassword"` the first time), then paste `accessToken` into the Bearer field in the API docs.
 
 ## Test (Kiểm thử)
 

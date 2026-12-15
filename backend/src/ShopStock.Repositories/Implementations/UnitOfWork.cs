@@ -8,9 +8,12 @@ namespace ShopStock.Repositories.Implementations;
 
 public sealed class UnitOfWork(ShopStockDbContext context) : IUnitOfWork
 {
+    private IRefreshTokenRepository? _refreshTokens;
     private IWarehouseRepository? _warehouses;
 
     // Repositories are created on first use and all share this request's DbContext.
+    public IRefreshTokenRepository RefreshTokens => _refreshTokens ??= new RefreshTokenRepository(context);
+
     public IWarehouseRepository Warehouses => _warehouses ??= new WarehouseRepository(context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

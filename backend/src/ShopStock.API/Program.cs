@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Scalar.AspNetCore;
 using ShopStock.API.Extensions;
 using ShopStock.API.Middlewares;
 using ShopStock.Services;
@@ -20,23 +19,25 @@ builder.Services
 
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsDefaults.AddCode);
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
-builder.Services.AddOpenApi();
+builder.Services.AddApiSecurity();
+builder.Services.AddApiDocs();
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference(); // API docs in the browser at /scalar (NFR-MNT-03)
+    app.MapApiDocs();
 }
 
 app.MapControllers();
 
 // API and database status (NFR-MNT-06). 200 when healthy, 503 otherwise.
-app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = WriteHealthAsync });
+app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = WriteHealthAsync }).AllowAnonymous();
 
 await app.InitializeDatabaseIfEnabledAsync();
 await app.RunAsync();

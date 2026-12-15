@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using ShopStock.IntegrationTests.Infrastructure;
+using ShopStock.Repositories.Entities.Enums;
 
 namespace ShopStock.IntegrationTests;
 
@@ -22,7 +23,7 @@ public sealed class WarehousesEndpointTests(DatabaseFixture database) : IAsyncLi
     public ValueTask InitializeAsync()
     {
         _api = new ShopStockApiFactory(database.ConnectionString);
-        _client = _api.CreateClient();
+        _client = _api.CreateClientAs(UserRole.Owner);
         return ValueTask.CompletedTask;
     }
 

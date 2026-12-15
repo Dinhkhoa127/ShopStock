@@ -27,7 +27,7 @@ Personal learning project. Every shop, product, customer and number in it is fic
 | Architecture | Kiến trúc | N-layer: Controller → Service → Repository, Unit of Work, Generic Repository ([ADR-0005](docs/decisions/0005-n-layer-with-repositories.md)) |
 | Data access | Truy cập dữ liệu | Entity Framework Core, migrations |
 | Database | Cơ sở dữ liệu | PostgreSQL 18, installed locally ([ADR-0006](docs/decisions/0006-local-postgresql-without-docker.md)) |
-| Auth | Đăng nhập | ASP.NET Core Identity + JWT access/refresh tokens |
+| Auth | Đăng nhập | ASP.NET Core Identity + JWT access/refresh tokens ([ADR-0007](docs/decisions/0007-sign-in-with-identity-and-jwt.md)) |
 | Background jobs | Việc chạy nền | `BackgroundService` + outbox table |
 | Web | Web | React, TypeScript, Vite, TanStack Query |
 | Mobile | Di động | React Native with Expo (runs on iPhone through Expo Go, no Mac needed) |
@@ -59,7 +59,7 @@ Later (R2): marketplace import, returns, stock count and adjustments, customers,
 | 1 | Requirements | Yêu cầu | `requirements/` | Draft v0.1 |
 | M0 | Setup | Dựng khung | N-layer backend solution, local PostgreSQL, first migration, health check, CI | Done |
 | M1 | Database design | Thiết kế CSDL | ERD + data dictionary in `database/`, ADRs in `docs/decisions/` | Done |
-| M2 | Auth and catalog | Đăng nhập và danh mục | Users, roles, products, warehouses, suppliers; deny-by-default tests | In progress: warehouses done |
+| M2 | Auth and catalog | Đăng nhập và danh mục | Users, roles, products, warehouses, suppliers; deny-by-default tests | In progress: warehouses, sign-in and permissions done |
 | M3 | Purchasing and stock | Nhập hàng và tồn kho | Lots, landed cost (RULE-03), posting, cost layers, movement ledger | — |
 | M4 | Sales orders | Đơn bán | Confirm/ship/cancel, FIFO (RULE-04), order profit, concurrency test (NFR-REL-02) | — |
 | M5 | Web admin | Web quản trị | Vite + React app, screens for every MVP requirement, web job in CI | — |

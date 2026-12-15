@@ -230,6 +230,7 @@ Rejecting a Submitted session sends it back to Counting.
 | --- | --- | --- | --- | --- |
 | Manage users and roles | Quản lý người dùng | ✓ | — | — |
 | View products and stock quantities | Xem sản phẩm và số tồn | ✓ | ✓ | ✓ |
+| Create and edit warehouses | Tạo, sửa kho | ✓ | — | — |
 | Create and edit products | Tạo, sửa sản phẩm | ✓ | ✓ | — |
 | See any cost, COGS, profit or stock value | Xem giá vốn, lãi, giá trị tồn | ✓ | — | — |
 | Create lots, extra costs; post lots | Tạo lô, chi phí; ghi sổ lô | ✓ | — | — |

@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ShopStock.API.Authorization;
 using ShopStock.Repositories.Common;
 using ShopStock.Services.DTOs.Warehouses;
 using ShopStock.Services.Interfaces;
@@ -13,6 +15,7 @@ public sealed class WarehousesController(IWarehouseService warehouseService) : C
 {
     /// <summary>One page of warehouses, ordered by code.</summary>
     [HttpGet]
+    [Authorize(Policy = Permissions.ViewProductsAndStock)]
     [ProducesResponseType<PagedResult<WarehouseDto>>(StatusCodes.Status200OK)]
     public Task<PagedResult<WarehouseDto>> GetPaged(
         [FromQuery] int page = 1,
@@ -21,12 +24,14 @@ public sealed class WarehousesController(IWarehouseService warehouseService) : C
         warehouseService.GetPagedAsync(new PageRequest(page, pageSize), cancellationToken);
 
     [HttpGet("{id:long}")]
+    [Authorize(Policy = Permissions.ViewProductsAndStock)]
     [ProducesResponseType<WarehouseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<WarehouseDto> GetById(long id, CancellationToken cancellationToken) =>
         warehouseService.GetByIdAsync(id, cancellationToken);
 
     [HttpPost]
+    [Authorize(Policy = Permissions.ManageWarehouses)]
     [ProducesResponseType<WarehouseDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

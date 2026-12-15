@@ -15,6 +15,8 @@ internal sealed class AppExceptionHandler(IProblemDetailsService problemDetailsS
     {
         (int Status, string Code, string Title)? error = exception switch
         {
+            UnauthenticatedException e => (StatusCodes.Status401Unauthorized, e.Code, e.Message),
+            ForbiddenException e => (StatusCodes.Status403Forbidden, e.Code, e.Message),
             NotFoundException e => (StatusCodes.Status404NotFound, e.Code, e.Message),
             ConflictException e => (StatusCodes.Status409Conflict, e.Code, e.Message),
             BusinessRuleException e => (StatusCodes.Status422UnprocessableEntity, e.Code, e.Message),
